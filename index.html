@@ -4,6 +4,30 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Azure用語4択クイズ（AZ-900/104/305 全100用語完全版）</title>
+<script>
+  (function() {
+    const canvas = document.createElement("canvas");
+    canvas.width = 180; canvas.height = 180;
+    const ctx = canvas.getContext("2d");
+    // 背景グラデーション（Azureブルー）
+    const grad = ctx.createLinearGradient(0, 0, 180, 180);
+    grad.addColorStop(0, "#0078d4");
+    grad.addColorStop(1, "#004578");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 180, 180);
+    // テキストと絵文字
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 52px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("☁️", 90, 78);
+    ctx.font = "bold 34px sans-serif";
+    ctx.fillText("Azure", 90, 135);
+    const link = document.createElement("link");
+    link.rel = "apple-touch-icon";
+    link.href = canvas.toDataURL("image/png");
+    document.head.appendChild(link);
+  })();
+</script>
 <style>
   body { font-family: sans-serif; text-align: center; padding: 16px; background: #f0f4f8; margin: 0; }
   .card { background: white; max-width: 580px; margin: 0 auto; padding: 22px 18px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
