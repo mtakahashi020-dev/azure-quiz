@@ -66,7 +66,7 @@
       <div class="control-group">
         <span class="control-label">カテゴリー絞り込み</span>
         <select id="category-select" class="select-box" onchange="changeFilter()">
-          <option value="ALL">全カテゴリー（75用語）</option>
+          <option value="ALL">全カテゴリー（69用語）</option>
           <option value="ID・ガバナンス">ID・ガバナンス（Entra/Policy）</option>
           <option value="ネットワーク">ネットワーク・配信</option>
           <option value="セキュリティ">セキュリティ・監視・保護</option>
@@ -569,7 +569,7 @@
     document.getElementById("wrong-badge").style.display = "none";
     document.getElementById("review-badge").style.display = "none";
 
-    const catTitle = currentCategory === "ALL" ? "全75用語" : `【${currentCategory}】`;
+    const catTitle = currentCategory === "ALL" ? "全69用語" : `【${currentCategory}】`;
     wordEl.className = "term-mode";
     wordEl.textContent = `🏆 ${catTitle} コンプリート！`;
     document.getElementById("progress").textContent = "完了";
