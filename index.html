@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Azure用語4択クイズ（AZ-900 / AZ-104 / AZ-305完全版）</title>
+<style>
+  body { font-family: sans-serif; text-align: center; padding: 16px; background: #f0f4f8; margin: 0; }
+  .card { background: white; max-width: 580px; margin: 0 auto; padding: 22px 18px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+  .stats-bar { background: #e9ecef; padding: 8px 12px; border-radius: 8px; font-size: 13px; color: #495057; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .stats-actions { display: flex; gap: 6px; }
+  .weak-list-btn { background: #0078d4; color: white; border: none; padding: 5px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; cursor: pointer; }
+  .reset-btn { background: none; border: 1px solid #adb5bd; color: #6c757d; padding: 4px 8px; border-radius: 4px; font-size: 11px; cursor: pointer; }
+  .controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 15px; text-align: left; }
+  .control-group { display: flex; flex-direction: column; gap: 4px; }
+  .control-label { font-size: 11px; color: #666; font-weight: bold; }
+  .select-box { padding: 7px 8px; border-radius: 6px; border: 1px solid #ced4da; font-size: 13px; background: #fff; color: #004578; font-weight: bold; cursor: pointer; width: 100%; }
+  .header { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #666; min-height: 24px; }
+  .badges { display: flex; gap: 6px; align-items: center; }
+  .badge { padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; color: white; }
+  .badge-cat { background: #4a5568; }
+  .badge-wrong { background: #e53e3e; }
+  .badge-review { background: #ff9800; }
+  .word-area { display: flex; justify-content: center; align-items: center; min-height: 80px; margin: 16px 0; padding: 0 8px; }
+  h1.term-mode { font-size: 24px; margin: 0; color: #004578; word-break: break-word; }
+  h1.desc-mode { font-size: 16px; line-height: 1.5; margin: 0; color: #004578; text-align: left; font-weight: bold; }
+  button.choice-btn { display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 13px 15px; margin: 9px 0; font-size: 14px; line-height: 1.4; text-align: left; border: none; border-radius: 8px; background: #004578; color: white; cursor: pointer; transition: background 0.15s; }
+  button.choice-btn:active { background: #0078d4; color: white; }
+  button.choice-btn:disabled { background: #cbd5e0; color: #4a5568; cursor: not-allowed; }
+  button.choice-btn.correct-choice { background: #2f855a !important; color: white !important; font-weight: bold; }
+  button.choice-btn.wrong-choice { background: #c53030 !important; color: white !important; }
+  .key-num { background: rgba(255,255,255,0.2); padding: 1px 7px; border-radius: 4px; font-size: 12px; font-weight: bold; flex-shrink: 0; margin-top: 1px; }
+  #feedback-area { display: none; margin-top: 15px; text-align: left; }
+  #result { font-weight: bold; font-size: 16px; margin: 0 0 10px 0; line-height: 1.4; white-space: pre-line; text-align: center; }
+  .tip-box { background: #ebf8ff; border-left: 4px solid #0078d4; padding: 12px 14px; border-radius: 6px; font-size: 13.5px; line-height: 1.5; color: #2d3748; margin-bottom: 12px; }
+  .tip-title { font-weight: bold; color: #005a9e; display: block; margin-bottom: 4px; font-size: 12px; }
+  .next-btn { background: #0078d4; color: white; font-weight: bold; border: none; padding: 14px; width: 100%; border-radius: 8px; font-size: 16px; cursor: pointer; }
+  .restart-btn { background: #0078d4; color: white; font-weight: bold; border: none; padding: 15px; width: 100%; border-radius: 8px; font-size: 16px; cursor: pointer; margin-top: 10px; }
+  .sub-btn { background: #004578; color: white; font-weight: bold; border: none; padding: 15px; width: 100%; border-radius: 8px; font-size: 16px; cursor: pointer; margin-top: 10px; }
+  .shortcut-hint { font-size: 11px; color: #888; margin-top: 14px; }
+  #weak-list-view { display: none; text-align: left; }
+  .weak-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 15px; }
+  .weak-header h2 { font-size: 18px; margin: 0; color: #004578; }
+  .weak-item { border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-bottom: 10px; background: #fafafa; }
+  .weak-item-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
+  .weak-word { font-weight: bold; font-size: 15px; color: #004578; }
+  .weak-count-tag { background: #e53e3e; color: white; font-size: 11px; font-weight: bold; padding: 2px 8px; border-radius: 10px; flex-shrink: 0; }
+  .weak-cat-tag { background: #edf2f7; color: #4a5568; font-size: 11px; padding: 2px 6px; border-radius: 4px; margin-right: 6px; }
+  .weak-answer { font-size: 13px; color: #2d3748; margin-bottom: 6px; font-weight: bold; }
+  .weak-tip { font-size: 12.5px; color: #555; background: #ebf8ff; padding: 8px; border-radius: 4px; border-left: 3px solid #0078d4; line-height: 1.4; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="stats-bar">
+    <span id="mastered-count">習得済み: 0 / 0用語</span>
+    <div class="stats-actions">
+      <button class="weak-list-btn" id="toggle-view-btn" onclick="toggleWeakListView()">📊 苦手一覧</button>
+      <button class="reset-btn" onclick="resetProgress()">リセット</button>
+    </div>
+  </div>
+
+  <div id="quiz-view">
+    <div class="controls-grid">
+      <div class="control-group">
+        <span class="control-label">カテゴリー絞り込み</span>
+        <select id="category-select" class="select-box" onchange="changeFilter()">
+          <option value="ALL">全カテゴリー（75用語）</option>
+          <option value="ID・ガバナンス">ID・ガバナンス（Entra/Policy）</option>
+          <option value="ネットワーク">ネットワーク・配信</option>
+          <option value="セキュリティ">セキュリティ・監視・保護</option>
+          <option value="コンピューティング">コンピューティング・コンテナ</option>
+          <option value="ストレージ">ストレージ</option>
+          <option value="データベース">データベース</option>
+          <option value="アプリ統合">アプリ統合・イベント</option>
+          <option value="分析・AI・移行">分析・AI・移行・運用</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <span class="control-label">出題モード（苦手優先）</span>
+        <select id="mode-select" class="select-box" onchange="changeFilter()">
+          <option value="normal">用語 → 説明</option>
+          <option value="reverse">説明 → 用語（逆転）</option>
+          <option value="random">ランダム（ミックス）</option>
+          <option value="weak">苦手克服（誤答ありのみ）</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="header">
+      <span id="progress">問題 1 / 10</span>
+      <div class="badges">
+        <span id="cat-badge" class="badge badge-cat">ID・ガバナンス</span>
+        <span id="wrong-badge" class="badge badge-wrong" style="display:none;">誤答 0回</span>
+        <span id="review-badge" class="badge badge-review" style="display:none;">復習モード</span>
+      </div>
+    </div>
+
+    <div class="word-area">
+      <h1 id="word" class="term-mode">Microsoft Entra ID</h1>
+    </div>
+
+    <div id="choices"></div>
+
+    <div id="feedback-area">
+      <p id="result"></p>
+      <div class="tip-box">
+        <span class="tip-title">💡 試験での使い分け・重要ポイント</span>
+        <span id="tip-text"></span>
+      </div>
+      <button class="next-btn" id="next-btn" onclick="goNextQuestion()">次の問題へ ➔ (Enter)</button>
+    </div>
+
+    <div class="shortcut-hint">⌨️ PC操作: [1]〜[4]キーで回答 ／ [Enter]キーで次へ進む</div>
+  </div>
+
+  <div id="weak-list-view">
+    <div class="weak-header">
+      <h2 id="weak-list-title">📊 苦手用語ランキング（0件）</h2>
+      <button class="weak-list-btn" onclick="toggleWeakListView()">クイズに戻る</button>
+    </div>
+    <div id="weak-list-container"></div>
+  </div>
+</div>
+
+<script>
+  const QUESTIONS_PER_ROUND = 10;
+  const wordList = [
+    // --- ID・ガバナンス ---
+    { category: "ID・ガバナンス", word: "Microsoft Entra ID", answer: "クラウドベースのIDおよびアクセス管理（IAM）サービス（旧Azure Active Directory）", tip: "認証（Authentication）とシングルサインオン（SSO）の基盤。オンプレミスADと同期する際は「Microsoft Entra Connect」を使用します。" },
+    { category: "ID・ガバナンス", word: "Microsoft Entra PIM (Privileged Identity Management)", answer: "特権ロールに対して時間制限付きのJust-In-Time（JIT）アクセスや承認ワークフローを提供する機能", tip: "「常時グローバル管理者や共同作成者権限を持たせず、作業時だけ承認を経て一時昇格させたい」というAZ-104/305の超頻出要件です。" },
+    { category: "ID・ガバナンス", word: "マネージド ID (Managed Identity)", answer: "コード内に認証情報を保存せず、Azureリソースに自動でEntra IDのIDを付与して他サービスへ認証させる機能", tip: "「VMやApp ServiceからKey VaultやStorageへ安全に接続したい（パスワードや接続文字列をコードに書きたくない）」場合のベストプラクティスです。" },
+    { category: "ID・ガバナンス", word: "Azure RBAC (ロールベースのアクセス制御)", answer: "管理グループ・サブスクリプション・リソースグループ・リソース単位で「誰が何の操作をできるか」を許可する仕組み", tip: "「特定のVMの再起動権限だけを運用担当者に与えたい」など、Azureリソースに対する操作権限（認可）を制御する際の基本機能です。" },
+    { category: "ID・ガバナンス", word: "Azure Policy", answer: "組織の標準やコンプライアンス基準に基づき、作成されるリソースの仕様やリージョンを強制・監査するサービス", tip: "RBACは「誰が操作できるか」、Azure Policyは「何を作れるか（例：日本リージョン以外へのデプロイ禁止、タグ付与強制）」を制御します。" },
+    { category: "ID・ガバナンス", word: "管理グループ (Management Groups)", answer: "複数のサブスクリプションを階層構造にまとめ、Azure PolicyやRBACを一括適用する最上位のスコープ", tip: "ルート管理グループ配下に最大6階層まで作成可能。複数のサブスクリプションへ共通のガバナンスルールを継承させる際に使います。" },
+    { category: "ID・ガバナンス", word: "リソースロック (CanNotDelete / ReadOnly)", answer: "誤操作による重要なリソースの削除や変更を、管理者権限を持つユーザーからも保護する機能", tip: "所有者（Owner）権限を持っていても、ロックを解除しない限り削除や変更ができません。サブスクリプションやリソースグループ単位でも設定可能です。" },
+    { category: "ID・ガバナンス", word: "Microsoft Entra Conditional Access (条件付きアクセス)", answer: "ユーザー・場所・デバイス状態・リスクレベル等の条件に応じてMFA要求やアクセスブロックを制御する機能", tip: "「社外ネットワークからのアクセス時のみ多要素認証（MFA）を強制したい」「非準拠デバイスをブロックしたい」要件で登場します。" },
+    { category: "ID・ガバナンス", word: "Microsoft Purview", answer: "オンプレミスやマルチクラウド全体のデータ資産の検出・分類・機密ラベル付け・データガバナンスを行うサービス", tip: "機密データ（個人情報など）の自動スキャンやデータリネージ（データの来歴）管理、コンプライアンス統制の要件で選ばれます。" },
+    { category: "ID・ガバナンス", word: "Microsoft Cost Management", answer: "Azureの利用コストの監視・分析・予算アラート設定・最適化の推奨事項を提供する管理ツール", tip: "予算（Budgets）しきい値を超えた際にメール通知やAction Group経由で自動処理を実行できます。" },
+
+    // --- ネットワーク ---
+    { category: "ネットワーク", word: "Azure Virtual Network (VNet)", answer: "Azure上に論理的に隔離されたプライベートネットワークを構築する基本ネットワーキングサービス", tip: "VNetピアリングを使うと異なるVNet同士（リージョン間も可能）をMicrosoftバックボーン経由で低レイテンシ接続できます。" },
+    { category: "ネットワーク", word: "Azure ExpressRoute", answer: "オンプレミスとMicrosoftクラウド間をパブリックインターネットを経由せず専用線で接続するサービス", tip: "高帯域・低レイテンシ・SLA保証が要件ならExpressRoute。単体では暗号化されないため、暗号化が必要なら上にIPsec VPNを重畳します。" },
+    { category: "ネットワーク", word: "Azure VPN Gateway", answer: "オンプレミス拠点とVNet間をインターネット経由の暗号化IPsec/IKEトンネルで接続するゲートウェイサービス", tip: "「拠点間（Site-to-Site）」「ポイント対サイト（Point-to-Site：個人PC接続）」「ExpressRouteのバックアップ回線」で使われます。" },
+    { category: "ネットワーク", word: "Azure Virtual WAN", answer: "多数のブランチ拠点・VNet・VPN・ExpressRouteをハブ＆スポーク型で一元管理・自動ルーティングするサービス", tip: "大規模なグローバル拠点網や多数のVNetを複雑なルーティング設定なしで統合したい場合（AZ-305頻出）に選択します。" },
+    { category: "ネットワーク", word: "Azure Private Link / Private Endpoint", answer: "Azure PaaS（StorageやSQL DB等）へVNet内のプライベートIPアドレス経由で安全に接続する機能", tip: "サービスエンドポイントは「パブリックIPのまま経路を最適化」、Private Endpointは「VNetのプライベートIPを割り当て、オンプレからも専用線経由で閉域接続可能」という違いが超重要です。" },
+    { category: "ネットワーク", word: "Azure Application Gateway", answer: "L7（HTTP/HTTPS）で動作し、URLパスベースルーティングやSSL終端、WAF統合が可能なロードバランサー", tip: "Azure Load Balancerは「L4（TCP/UDP）の高速分散」、Application Gatewayは「L7（HTTP/HTTPS）のURLルーティングやWAF機能」と使い分けます。" },
+    { category: "ネットワーク", word: "Azure Front Door", answer: "グローバルなエッジネットワークを使用し、L7の高速配信・CDN・WAF・マルチリージョン負荷分散を行うサービス", tip: "Application Gatewayは「単一リージョン内のL7負荷分散」、Front Doorは「複数リージョンにまたがるグローバルL7負荷分散＋CDN＋エッジWAF」です。" },
+    { category: "ネットワーク", word: "Azure Traffic Manager", answer: "DNSベースで世界中のユーザーリクエストを最適なリージョンエンドポイントへ振り分けるトラフィック分散サービス", tip: "DNSレベルで動作するためHTTP以外のプロトコルにも対応可能。優先度（フェイルオーバー）・加重・パフォーマンス（低レイテンシ）・地理的ルーティングが選べます。" },
+    { category: "ネットワーク", word: "Azure Firewall", answer: "VNet境界でL3〜L7のステートフルなパケット検査やFQDN（ドメイン名）フィルタリングを行うマネージドFW", tip: "NSG（ネットワークセキュリティグループ）では不可能な「特定の外部ドメイン名（例：*.microsoft.com）のみアウトバウンド許可」や脅威インテリジェンス遮断が可能です。" },
+    { category: "ネットワーク", word: "Azure Bastion", answer: "パブリックIPをVMに割り当てず、Azureポータルからブラウザ経由でセキュアにRDP/SSH接続するPaaS", tip: "「踏み台VMの管理やRDP(3389)/SSH(22)ポートのインターネット公開をなくしてVMへ安全に接続したい」場合の定番サービスです。" },
+
+    // --- セキュリティ ---
+    { category: "セキュリティ", word: "Azure Key Vault", answer: "暗号化キー・シークレット（パスワードや接続文字列）・SSL/TLS証明書を安全に保管・管理するサービス", tip: "ソフトデリート（論理削除）と消去保護（Purge Protection）を有効にすることで、誤削除やランサムウェアによる鍵の完全消去を防げます。" },
+    { category: "セキュリティ", word: "Microsoft Defender for Cloud", answer: "マルチクラウドやハイブリッド環境のセキュリティ態勢管理（CSPM）とワークロードの脅威保護（CWPP）を行うサービス", tip: "「セキュアスコア」による脆弱性・設定不備の可視化に加え、Defenderプランを有効化するとVM・SQL・Storage・コンテナへのリアルタイム攻撃検知が可能です。" },
+    { category: "セキュリティ", word: "Microsoft Sentinel", answer: "クラウドネイティブなSIEM（セキュリティ情報イベント管理）およびSOAR（自動脅威対応）サービス", tip: "Azureや他社クラウド・オンプレの膨大なログを収集・相関分析し、AIでインシデントを検知してPlaybook（Logic Apps）で自動対処します。" },
+    { category: "セキュリティ", word: "Azure DDoS Protection", answer: "VNet上のパブリックIPリソースを大規模な分散型サービス拒否（DDoS）攻撃から保護するサービス", tip: "IP ProtectionまたはNetwork Protectionプランにより、トラフィックの常時監視・自動緩和・DDoS攻撃によるスケールアウト費用のコスト保護が受けられます。" },
+    { category: "セキュリティ", word: "Azure Monitor", answer: "Azureリソースやアプリのメトリック・ログを収集・分析・可視化し、アラート通知や自動アクションを行う統合監視基盤", tip: "パフォーマンス数値は「メトリック」、詳細な診断データやクエリ分析（KQL）は「Log Analyticsワークスペース」に集約します。" },
+    { category: "セキュリティ", word: "Application Insights", answer: "Webアプリケーションの応答時間・障害・依存関係・ユーザー操作をリアルタイム監視するAPM機能（Azure Monitorの一部）", tip: "「アプリのどのAPIが遅いか」「どのSQLクエリで例外エラーが起きているか」など、アプリケーションコードレベルのパフォーマンス分析に使います。" },
+    { category: "セキュリティ", word: "Azure Advisor", answer: "コスト・セキュリティ・信頼性・オペレーショナルエクセレンス・パフォーマンスの5柱で環境を診断し最適化案を提示するサービス", tip: "「稼働率の低いVMのサイズ縮小提案」や「可用性セット/ゾーン未設定の警告」など、Azureベストプラクティスに基づく無料アドバイスを提供します。" },
+    // --- コンピューティング ---
+    { category: "コンピューティング", word: "可用性ゾーン (Availability Zones)", answer: "同一リージョン内で電源・冷却・ネットワークが物理的に独立したデータセンター群による高可用性オプション", tip: "可用性セット（Availability Sets）は単一データセンター内のラック分散（SLA 99.95%）、可用性ゾーンはデータセンター単位の分散（SLA 99.99%）と明確に区別します。" },
+    { category: "コンピューティング", word: "Azure Virtual Machine Scale Sets (VMSS)", answer: "負荷やスケジュールに応じて同一構成のVMグループを自動的にスケールアウト・スケールインするサービス", tip: "可用性ゾーンをまたいだ分散配置や、スポットVMとの組み合わせによる大規模Web/バッチ基盤のコスト最適化で頻出します。" },
+    { category: "コンピューティング", word: "Azure App Service", answer: "Webアプリ・REST API・モバイルバックエンドをインフラ管理不要でホスト・自動スケールできるフルマネージドPaaS", tip: "「デプロイスロット」機能を使うと、ステージング環境へデプロイ後にダウンタイムゼロで本番環境とスワップ（切り替え）できます。" },
+    { category: "コンピューティング", word: "Azure Functions", answer: "イベント駆動で小さなコードを実行でき、実行回数と時間に応じた従量課金が可能なサーバーレスサービス", tip: "従量課金プランではコールドスタートがありタイムアウト制限（最大10分）があるため、VNet統合や常時起動・長時間実行が必要な場合は「Premiumプラン」を選びます。" },
+    { category: "コンピューティング", word: "Azure Kubernetes Service (AKS)", answer: "コントロールプレーンがマネージド提供され、大規模なKubernetesクラスターを運用できるコンテナサービス", tip: "ノードの自動スケーリングに加え、仮想ノード（Virtual Nodes）を使うとACIと連携して突発的なスパイク時にポッドを高速バーストできます。" },
+    { category: "コンピューティング", word: "Azure Container Instances (ACI)", answer: "VMやオーケストレーターの管理不要で、単体のDockerコンテナを秒単位で素早く起動・実行できるサービス", tip: "複雑なオーケストレーションが不要な単発バッチ処理や、AKSのバースト先として「最もシンプルにコンテナを1つ動かしたい」場合に選びます。" },
+    { category: "コンピューティング", word: "Azure Container Apps", answer: "Kubernetes意識不要でマイクロサービスやイベント駆動コンテナをサーバーレス運用できるPaaS", tip: "KEDA（イベント駆動オートスケール）やDapr統合、リビジョン管理によるトラフィック分割（カナリアリリース）が組み込まれており、AKSより運用負荷が低いのが特徴です。" },
+    { category: "コンピューティング", word: "Azure Container Registry (ACR)", answer: "DockerやOCIコンテナイメージを安全に保存・管理し、geoレプリケーションや自動ビルドも行えるレジストリ", tip: "AKSやApp Service、Container Appsへデプロイするプライベートイメージの保管庫。マネージドID認証によりパスワード不要でイメージをプルできます。" },
+    { category: "コンピューティング", word: "Azure Batch", answer: "数千規模の並列ハイパフォーマンスコンピューティング（HPC）やバッチジョブを自動スケジューリング実行するサービス", tip: "専用のプール（VM群）を自動作成してジョブを並列実行し、完了後にプールを自動削除してコストを最小化できます。" },
+    { category: "コンピューティング", word: "Azure Virtual Desktop (AVD)", answer: "Azure上でマルチセッションWindows 11/10の仮想デスクトップ環境（VDI）とリモートアプリを提供するサービス", tip: "Windows 10/11 Enterpriseマルチセッションに対応しているため、1台のVMに複数ユーザーが同時ログインしてVDIコストを大幅に削減できます。" },
+
+    // --- ストレージ ---
+    { category: "ストレージ", word: "Azure Storage 冗長性 (LRS / ZRS / GRS / GZRS)", answer: "ローカル・ゾーン間・地理的リージョン間へデータを自動複製し耐久性を確保する4つのレプリケーションオプション", tip: "単一リージョン内のゾーン障害対策ならZRS、リージョン全体の大規模災害（DR）対策ならGRS、読み取りアクセスも必要ならRA-GRS / RA-GZRSを選択します。" },
+    { category: "ストレージ", word: "Azure Blob Storage アクセス層 (ホット / クール / コールド / アーカイブ)", answer: "データのアクセス頻度と保持期間に応じてストレージ単価と取得単価を最適化する階層化機能", tip: "「アーカイブ層」は最も低コストですがオフライン状態になるため、読み取る前に「リハイドレート（再水和）」処理（最大15時間）が必要です。" },
+    { category: "ストレージ", word: "Azure Blob ライフサイクル管理", answer: "作成日や最終アクセス日からの経過日数に基づき、アクセス層の自動移動や自動削除を行うポリシー機能", tip: "「30日経過したらクール層へ、180日経過したらアーカイブ層へ移動し、7年後に削除する」といったコスト最適化の自動化で頻出します。" },
+    { category: "ストレージ", word: "不変ストレージ (Immutable Storage for Azure Blob)", answer: "WORM（Write Once Read Many）ポリシーにより、一定期間データの変更・削除を完全に禁止する機能", tip: "時間ベースの保持ポリシーや訴訟ホールドを設定でき、法的コンプライアンス遵守やランサムウェアからのバックアップ保護に使われます。" },
+    { category: "ストレージ", word: "Azure Files", answer: "SMBおよびNFSプロトコルに対応し、複数のVMやオンプレミスから同時にマウントできるフルマネージド共有ファイルサービス", tip: "オンプレミスのWindowsファイルサーバーと双方向同期し、頻繁に使うファイルだけをローカルにキャッシュする「Azure File Sync」とセットで頻出です。" },
+    { category: "ストレージ", word: "Azure Managed Disks (Ultra / Premium / Standard)", answer: "Azure VMにアタッチして使用する、高可用性・高耐久性のマネージドブロックストレージ", tip: "ミッションクリティカルなDB等でサブミリ秒の超低レイテンシやIOPSの動的変更が必要な場合は「Ultra Disk」、一般的な本番ワークロードは「Premium SSD」を選びます。" },
+    { category: "ストレージ", word: "Azure NetApp Files", answer: "エンタープライズグレードの超高速・低レイテンシな共有ファイルストレージ（NFS/SMB）をベアメタル基盤で提供するサービス", tip: "SAP HANAやHPC、大規模データベースの共有ストレージなど、Azure Filesよりも高いIOPSとスナップショット性能が求められる要件で登場します。" },
+    { category: "ストレージ", word: "Shared Access Signature (SAS)", answer: "ストレージアカウント内の特定リソースに対し、有効期限や許可操作・IP制限付きの一時的なアクセス権を委任するURIトークン", tip: "外部ユーザーやクライアントアプリに「今後1時間だけ特定Blobのアップロードを許可したい」場合、アカウントキーを渡さずSASを発行します。" },
+
+    // --- データベース ---
+    { category: "データベース", word: "Azure SQL Database", answer: "単一またはエラスティックプールで運用する、インテリジェント機能を備えたフルマネージドリレーショナルDB（PaaS）", tip: "OSやパッチ管理不要。ハイパースケール層なら最大100TBまで拡張可能。SQL Serverとの100%近い互換性やクロスDBクエリが必要ならSQL Managed Instanceを選びます。" },
+    { category: "データベース", word: "Azure SQL Managed Instance", answer: "オンプレミスのSQL Serverとほぼ100%の互換性を持ち、VNet内にネイティブ配置できるPaaS型データベース", tip: "「SQL Serverエージェント、DBメール、リンクサーバー等のインスタンスレベル機能を使いつつ、最小限の修正でオンプレSQL ServerをPaaS移行したい」場合の第一選択です。" },
+    { category: "データベース", word: "SQL Server on Azure VMs (IaaS)", answer: "Azure仮想マシン上でSQL Serverを稼働させ、OSおよびDBエンジンを完全制御できるIaaS形態", tip: "「OSレベルへのアクセス権が必要」「サードパーティ製エージェントのインストールが必要」「特定の古いSQL Serverバージョンを維持したい」場合はIaaSを選びます。" },
+    { category: "データベース", word: "Azure Cosmos DB", answer: "1桁ミリ秒の応答時間と99.999%の可用性、マルチリージョン書き込みを提供するグローバル分散型NoSQLデータベース", tip: "5種類の整合性レベル（強い・有界整合性失効・セッション・一貫性のあるプレフィックス・最終的）を選択可能。NoSQL API（MongoDB、Cassandra等）にも対応します。" },
+    { category: "データベース", word: "Azure Cache for Redis", answer: "オープンソースRedisベースのフルマネージドインメモリデータストアで、DB負荷軽減やセッション管理を行うサービス", tip: "「Webアプリのステートレス化（セッション情報の外部保存）」や「SQL Databaseの読み取りキャッシュ（キャッシュアサイドパターン）」の定番です。" },
+    { category: "データベース", word: "Azure Database for PostgreSQL / MySQL (フレキシブルサーバー)", answer: "高可用性（同一/異ゾーン冗長）やメンテナンスウィンドウ制御を備えた、オープンソースRDBのフルマネージドPaaS", tip: "バースト可能・汎用・メモリ最適化のコンピューティング層を選択でき、開発環境の停止/起動によるコスト削減も可能です。" },
+    // --- アプリ統合 ---
+    { category: "アプリ統合", word: "Azure Service Bus", answer: "エンタープライズ向けの高度なメッセージキューおよびPub/Subトピックを提供するマネージドメッセージブローカー", tip: "Queue Storageとの違いは「FIFO（厳密な順序保証）」「トランザクション処理」「トピック/サブスクリプションによる複数宛先フィルタリング」ができる点です。" },
+    { category: "アプリ統合", word: "Azure Queue Storage", answer: "大量のメッセージをHTTP/HTTPS経由で非同期に格納・取得できるシンプルで低コストなキューサービス", tip: "「80GBを超える巨大なキュー容量が必要」「メッセージの順序保証や高度なルーティングは不要で、最も低コストに疎結合化したい」場合にService Busより優先されます。" },
+    { category: "アプリ統合", word: "Azure Event Grid", answer: "Azureリソースや独自アプリで発生したイベント（状態変化）をリアクティブにルーティングするイベントブローカー", tip: "「Blobが作成された瞬間にAzure Functionsを起動する」など、プッシュ型の軽量イベント通知（パブリッシャー/サブスクライバーモデル）に最適です。" },
+    { category: "アプリ統合", word: "Azure Event Hubs", answer: "1秒あたり数百万件のストリーミングデータ（テレメトリやIoTログ）をリアルタイム収集するビッグデータ取り込み基盤", tip: "Event Gridは「個別のイベント通知（反応型）」、Event Hubsは「大量の連続データストリームの取り込み（Apache Kafka互換エンドポイントあり）」と使い分けます。" },
+    { category: "アプリ統合", word: "Azure Logic Apps", answer: "多数のコネクタを使い、コードを書かずに業務ワークフローや外部SaaS連携を視覚的に自動化するサービス", tip: "Microsoft 365、Salesforce、SAP、ServiceNow等の数百種類の組み込みコネクタを使って業務プロセスを自動化する際に選びます。" },
+    { category: "アプリ統合", word: "Azure API Management (APIM)", answer: "APIの公開・セキュリティ保護・レート制限（スロットリング）・キャッシュ・開発者ポータルを一元管理するサービス", tip: "バックエンドのFunctionsやApp Serviceの前段に置き、APIキー検証・JWT認証・流量制限・バージョン管理を行うゲートウェイです。" },
+
+    // --- 分析・AI・移行 ---
+    { category: "分析・AI・移行", word: "Azure Synapse Analytics", answer: "エンタープライズデータウェアハウス（DWH）とビッグデータ分析（Apache Spark）を統合した分析サービス", tip: "大規模なSQL分析（専用SQLプール）とデータレイク上のサーバーレスSQLクエリ、データ統合パイプラインを単一環境で提供します。" },
+    { category: "分析・AI・移行", word: "Azure Data Factory (ADF)", answer: "オンプレミスやクラウドの多様なデータソースからデータを抽出・変換・ロード（ETL/ELT）するデータ統合サービス", tip: "ノーコード/ローコードでデータ移動パイプラインを構築でき、オンプレデータへの接続には「セルフホステッド統合ランタイム（SHIR）」を使います。" },
+    { category: "分析・AI・移行", word: "Azure Databricks", answer: "Apache Sparkベースのデータエンジニアリング・データサイエンス・機械学習を高速実行する統合分析プラットフォーム", tip: "Delta Lakeを活用したレイクハウス構築や、大規模なストリーミング変換・高度な機械学習モデル開発で出題されます。" },
+    { category: "分析・AI・移行", word: "Azure Stream Analytics", answer: "Event HubsやIoT HubからのリアルタイムストリーミングデータをSQLライクなクエリで即座に分析・異常検知するPaaS", tip: "「サーバーやクラスターを構築せず、リアルタイムデータに対して時間ウィンドウ集計（タンブリング/ホッピング等）を行いたい」場合の定番です。" },
+    { category: "分析・AI・移行", word: "Azure OpenAI Service", answer: "GPTやEmbeddingsなどの高度な生成AIモデルをAzureのエンタープライズセキュリティ環境で利用できるサービス", tip: "Closedネットワーク（VNet/Private Endpoint）やEntra ID認証、コンテンツフィルタリングを備えた形で生成AIアプリを構築する際に選びます。" },
+    { category: "分析・AI・移行", word: "Azure AI Search (旧 Cognitive Search)", answer: "多様なドキュメントのインデックス作成・全文検索・ベクトル検索（RAG基盤）を提供するクラウド検索サービス", tip: "社内文書をインデックス化し、Azure OpenAIと組み合わせて社内規定やマニュアルに基づく回答を生成するRAG構成の要です。" },
+    { category: "分析・AI・移行", word: "Azure Migrate", answer: "オンプレミスのサーバー・DB・Webアプリの評価（アセスメント）からAzureへの移行実行までを一元管理するハブ", tip: "移行前のサイジング・コスト見積もり（検出と評価）から、VMware/Hyper-V/物理サーバーのレプリケーション移行までこれ1つで完結します。" },
+    { category: "分析・AI・移行", word: "Azure Site Recovery (ASR)", answer: "オンプレミスVMやAzure VMを別リージョンへ継続的にレプリケーションし、災害時に自動フェイルオーバーするDRサービス", tip: "「リージョン障害時にRPO数分・RTO数十分でVM環境を別リージョンへ復旧させたい（ディザスタリカバリ）」というAZ-104/305の頻出サービスです。" },
+    { category: "分析・AI・移行", word: "Azure Backup", answer: "Azure VM、SQL DB、Azure Files、オンプレミスサーバー等のバックアップと長期保持を自動化するサービス", tip: "Recovery ServicesボールトまたはBackupボールトにデータを保管し、マルウェア対策の多要素認証削除保護やクロスリージョン復元にも対応します。" },
+    { category: "分析・AI・移行", word: "Azure Arc", answer: "オンプレミスや他社クラウド（AWS/GCP）上のサーバーやKubernetesクラスターをAzureポータルから一元管理する技術", tip: "「マルチクラウドやオンプレのサーバーにもAzure Policy、Monitor、Defender for Cloudを統一適用したい」場合のハイブリッド管理ソリューションです。" },
+    { category: "分析・AI・移行", word: "Azure Resource Manager (ARM) テンプレート / Bicep", answer: "Azureインフラの構成を宣言的コード（IaC）として定義し、べき等性を持って自動デプロイする仕組み", tip: "BicepはJSON形式のARMテンプレートをより簡潔で読みやすい構文で記述できるドメイン固有言語（DSL）です。" },
+    { category: "分析・AI・移行", word: "Azure Automation", answer: "PowerShellやPythonのRunbookを使い、VMの夜間自動停止や更新管理などの運用タスクをスケジュール自動化するサービス", tip: "「開発環境のVMを毎日19時に自動停止してコスト削減したい」「OSパッチの適用スケジュールを自動化したい」要件で登場します。" },
+  ];
+
+  const MASTERED_STORAGE_KEY = "azure_az900_104_305_mastered_v1";
+  const WRONG_COUNTS_STORAGE_KEY = "azure_az900_104_305_wrong_counts_v1";
+
+  let currentCategory = "ALL";
+  let currentMode = "normal";
+  let masteredWords = JSON.parse(localStorage.getItem(MASTERED_STORAGE_KEY)) || [];
+  let wrongCounts = JSON.parse(localStorage.getItem(WRONG_COUNTS_STORAGE_KEY)) || {};
+
+  let currentQueue = [];
+  let wrongWords = [];
+  let currentIndex = 0;
+  let isReviewMode = false;
+  let isWeakListOpen = false;
+  let isQuestionAnswered = false;
+
+  // 配列をシャッフルする関数
+  function shuffle(array) {
+    return array.slice().sort(() => Math.random() - 0.5);
+  }
+
+  // 現在選択されているカテゴリーの用語リストを取得
+  function getFilteredList() {
+    if (currentCategory === "ALL") {
+      return wordList;
+    }
+    return wordList.filter(item => item.category === currentCategory);
+  }
+
+  // 習得数の表示を更新
+  function updateStats() {
+    const targetList = getFilteredList();
+    const masteredInCat = targetList.filter(item => masteredWords.includes(item.word)).length;
+    document.getElementById("mastered-count").textContent = `習得済み: ${masteredInCat} / ${targetList.length}用語`;
+  }
+  // 苦手一覧画面とクイズ画面の表示切り替え
+  function toggleWeakListView() {
+    isWeakListOpen = !isWeakListOpen;
+    const quizView = document.getElementById("quiz-view");
+    const weakView = document.getElementById("weak-list-view");
+    const toggleBtn = document.getElementById("toggle-view-btn");
+
+    if (isWeakListOpen) {
+      quizView.style.display = "none";
+      weakView.style.display = "block";
+      toggleBtn.textContent = "✏️ クイズに戻る";
+      renderWeakList();
+    } else {
+      weakView.style.display = "none";
+      quizView.style.display = "block";
+      toggleBtn.textContent = "📊 苦手一覧";
+    }
+  }
+
+  // 苦手用語ランキングの描画
+  function renderWeakList() {
+    const container = document.getElementById("weak-list-container");
+    const titleEl = document.getElementById("weak-list-title");
+
+    const weakItems = wordList
+      .filter(item => (wrongCounts[item.word] || 0) > 0)
+      .sort((a, b) => (wrongCounts[b.word] || 0) - (wrongCounts[a.word] || 0));
+
+    titleEl.textContent = `📊 苦手用語ランキング（${weakItems.length}件）`;
+    container.innerHTML = "";
+
+    if (weakItems.length === 0) {
+      container.innerHTML = `<p style="text-align:center; color:#666; padding:30px 0;">現在、間違えた用語はありません！<br>素晴らしいです！</p>`;
+      return;
+    }
+
+    weakItems.forEach((item, idx) => {
+      const count = wrongCounts[item.word];
+      const div = document.createElement("div");
+      div.className = "weak-item";
+      div.innerHTML = `
+        <div class="weak-item-top">
+          <div>
+            <span class="weak-cat-tag">${item.category}</span>
+            <span class="weak-word">${idx + 1}. ${item.word}</span>
+          </div>
+          <span class="weak-count-tag">誤答 ${count}回</span>
+        </div>
+        <div class="weak-answer">${item.answer}</div>
+        <div class="weak-tip">💡 ${item.tip}</div>
+      `;
+      container.appendChild(div);
+    });
+  }
+
+  // フィルターやモード変更時の処理
+  function changeFilter() {
+    currentCategory = document.getElementById("category-select").value;
+    currentMode = document.getElementById("mode-select").value;
+    updateStats();
+    startNextSet();
+  }
+
+  // 学習記録のリセット
+  function resetProgress() {
+    if (confirm("Azure版の習得済みデータと誤答回数履歴をすべてリセットして最初からやり直しますか？")) {
+      masteredWords = [];
+      wrongCounts = {};
+      localStorage.removeItem(MASTERED_STORAGE_KEY);
+      localStorage.removeItem(WRONG_COUNTS_STORAGE_KEY);
+      updateStats();
+      if (isWeakListOpen) {
+        renderWeakList();
+      }
+      startNextSet();
+    }
+  }
+
+  // 次のセットを開始（苦手用語の優先出題ロジック付き）
+  function startNextSet() {
+    const targetList = getFilteredList();
+
+    if (currentMode === "weak") {
+      const weakItems = targetList.filter(item => (wrongCounts[item.word] || 0) > 0);
+      if (weakItems.length === 0) {
+        showNoWeakWords();
+        return;
+      }
+      const sortedWeak = shuffle(weakItems).sort((a, b) => (wrongCounts[b.word] || 0) - (wrongCounts[a.word] || 0));
+      startQuiz(sortedWeak.slice(0, QUESTIONS_PER_ROUND), false);
+      return;
+    }
+
+    const unmastered = targetList.filter(item => !masteredWords.includes(item.word));
+    if (unmastered.length === 0) {
+      showAllComplete();
+      return;
+    }
+
+    const prioritized = shuffle(unmastered).sort((a, b) => (wrongCounts[b.word] || 0) - (wrongCounts[a.word] || 0));
+    const nextBatch = prioritized.slice(0, QUESTIONS_PER_ROUND);
+    startQuiz(nextBatch, false);
+  }
+
+  // 選択中カテゴリーからランダム復習
+  function startFreeRandomSet() {
+    const targetList = getFilteredList();
+    const nextBatch = shuffle(targetList).slice(0, QUESTIONS_PER_ROUND);
+    startQuiz(nextBatch, false);
+  }
+
+  // クイズの初期化・開始
+  function startQuiz(words, review = false) {
+    currentQueue = review ? shuffle(words) : words;
+    wrongWords = [];
+    currentIndex = 0;
+    isReviewMode = review;
+    updateStats();
+    document.getElementById("review-badge").style.display = isReviewMode ? "inline-block" : "none";
+    loadQuestion();
+  }
+
+  // 問題の読み込み
+  function loadQuestion() {
+    isQuestionAnswered = false;
+    document.getElementById("feedback-area").style.display = "none";
+
+    const q = currentQueue[currentIndex];
+    document.getElementById("progress").textContent = `問題 ${currentIndex + 1} / ${currentQueue.length}`;
+
+    const catBadge = document.getElementById("cat-badge");
+    catBadge.style.display = "inline-block";
+    catBadge.textContent = q.category;
+
+    const wCount = wrongCounts[q.word] || 0;
+    const wrongBadge = document.getElementById("wrong-badge");
+    if (wCount > 0) {
+      wrongBadge.style.display = "inline-block";
+      wrongBadge.textContent = `誤答 ${wCount}回`;
+    } else {
+      wrongBadge.style.display = "none";
+    }
+
+    let askReverse = false;
+    if (currentMode === "reverse") {
+      askReverse = true;
+    } else if (currentMode === "random" || currentMode === "weak") {
+      askReverse = Math.random() < 0.5;
+    }
+
+    const wordEl = document.getElementById("word");
+    let correctAnswer = "";
+    let otherOptions = [];
+
+    const sameCatOthers = wordList.filter(item => item.word !== q.word && item.category === q.category);
+    const diffCatOthers = wordList.filter(item => item.word !== q.word && item.category !== q.category);
+    const orderedDistractors = [...shuffle(sameCatOthers), ...shuffle(diffCatOthers)];
+
+    if (!askReverse) {
+      wordEl.className = "term-mode";
+      wordEl.textContent = q.word;
+      correctAnswer = q.answer;
+      otherOptions = orderedDistractors.map(item => item.answer);
+    } else {
+      wordEl.className = "desc-mode";
+      wordEl.textContent = q.answer;
+      correctAnswer = q.word;
+      otherOptions = orderedDistractors.map(item => item.word);
+    }
+
+    const randomWrongChoices = otherOptions.slice(0, 3);
+    const allChoices = shuffle([correctAnswer, ...randomWrongChoices]);
+
+    const choicesDiv = document.getElementById("choices");
+    choicesDiv.innerHTML = "";
+    allChoices.forEach((choice, index) => {
+      const btn = document.createElement("button");
+      btn.className = "choice-btn";
+      btn.dataset.choice = choice;
+      btn.innerHTML = `<span class="key-num">${index + 1}</span><span>${choice}</span>`;
+      btn.onclick = () => checkAnswer(btn, choice, correctAnswer);
+      choicesDiv.appendChild(btn);
+    });
+  }
+  // 答え合わせ＆解説表示
+  function checkAnswer(selectedBtn, selected, correctAnswer) {
+    if (isQuestionAnswered) return;
+    isQuestionAnswered = true;
+
+    const buttons = document.querySelectorAll(".choice-btn");
+    buttons.forEach(b => {
+      b.disabled = true;
+      if (b.dataset.choice === correctAnswer) {
+        b.classList.add("correct-choice");
+      }
+    });
+
+    const q = currentQueue[currentIndex];
+    const resultEl = document.getElementById("result");
+
+    if (selected === correctAnswer) {
+      resultEl.textContent = "⭕ 正解！";
+      resultEl.style.color = "#2f855a";
+
+      if (!masteredWords.includes(q.word)) {
+        masteredWords.push(q.word);
+        localStorage.setItem(MASTERED_STORAGE_KEY, JSON.stringify(masteredWords));
+        updateStats();
+      }
+    } else {
+      selectedBtn.classList.add("wrong-choice");
+      resultEl.textContent = `❌ 不正解...`;
+      resultEl.style.color = "#c53030";
+      wrongWords.push(q);
+
+      wrongCounts[q.word] = (wrongCounts[q.word] || 0) + 1;
+      localStorage.setItem(WRONG_COUNTS_STORAGE_KEY, JSON.stringify(wrongCounts));
+    }
+
+    document.getElementById("tip-text").textContent = q.tip;
+    const nextBtn = document.getElementById("next-btn");
+    nextBtn.textContent = (currentIndex + 1 < currentQueue.length) ? "次の問題へ ➔ (Enter)" : "結果を見る ➔ (Enter)";
+    document.getElementById("feedback-area").style.display = "block";
+  }
+
+  // 「次の問題へ」ボタン押下時の処理
+  function goNextQuestion() {
+    currentIndex++;
+    if (currentIndex < currentQueue.length) {
+      loadQuestion();
+    } else {
+      finishRound();
+    }
+  }
+
+  // 1セット終わったときの処理
+  function finishRound() {
+    isQuestionAnswered = false;
+    const choicesDiv = document.getElementById("choices");
+    const wordEl = document.getElementById("word");
+    document.getElementById("feedback-area").style.display = "none";
+    choicesDiv.innerHTML = "";
+    wordEl.className = "term-mode";
+    document.getElementById("cat-badge").style.display = "none";
+    document.getElementById("wrong-badge").style.display = "none";
+
+    if (wrongWords.length > 0) {
+      wordEl.textContent = "復習タイム！";
+      document.getElementById("progress").textContent = `残り ${wrongWords.length} 問`;
+
+      const btn = document.createElement("button");
+      btn.className = "restart-btn";
+      btn.textContent = `間違えた ${wrongWords.length} 問を復習する (Enter)`;
+      btn.onclick = () => startQuiz(wrongWords, true);
+      choicesDiv.appendChild(btn);
+    } else {
+      if (currentMode === "weak") {
+        wordEl.textContent = "💪 苦手セット完了！";
+        document.getElementById("progress").textContent = "完了";
+        document.getElementById("review-badge").style.display = "none";
+
+        const btn = document.createElement("button");
+        btn.className = "restart-btn";
+        btn.textContent = "もう一度苦手用語を特訓する (Enter)";
+        btn.onclick = () => startNextSet();
+        choicesDiv.appendChild(btn);
+        return;
+      }
+
+      const targetList = getFilteredList();
+      const remaining = targetList.filter(item => !masteredWords.includes(item.word)).length;
+      if (remaining === 0) {
+        showAllComplete();
+        return;
+      }
+
+      wordEl.textContent = "🎉 セットクリア！";
+      document.getElementById("progress").textContent = `残り ${remaining} 用語`;
+      document.getElementById("review-badge").style.display = "none";
+
+      const btn = document.createElement("button");
+      btn.className = "restart-btn";
+      btn.textContent = `次の ${Math.min(QUESTIONS_PER_ROUND, remaining)} 問へ進む (Enter)`;
+      btn.onclick = () => startNextSet();
+      choicesDiv.appendChild(btn);
+    }
+  }
+
+  // 苦手用語が0件のときの画面
+  function showNoWeakWords() {
+    isQuestionAnswered = false;
+    const choicesDiv = document.getElementById("choices");
+    const wordEl = document.getElementById("word");
+    document.getElementById("feedback-area").style.display = "none";
+    choicesDiv.innerHTML = "";
+    document.getElementById("cat-badge").style.display = "none";
+    document.getElementById("wrong-badge").style.display = "none";
+    document.getElementById("review-badge").style.display = "none";
+
+    wordEl.className = "term-mode";
+    wordEl.textContent = "✨ 苦手用語はありません！";
+    document.getElementById("progress").textContent = "誤答履歴 0件";
+
+    const btn = document.createElement("button");
+    btn.className = "restart-btn";
+    btn.textContent = "通常モード（用語 → 説明）に戻る (Enter)";
+    btn.onclick = () => {
+      document.getElementById("mode-select").value = "normal";
+      changeFilter();
+    };
+    choicesDiv.appendChild(btn);
+  }
+
+  // 選択カテゴリーをすべて覚えきったときの画面
+  function showAllComplete() {
+    isQuestionAnswered = false;
+    const choicesDiv = document.getElementById("choices");
+    const wordEl = document.getElementById("word");
+    document.getElementById("feedback-area").style.display = "none";
+    choicesDiv.innerHTML = "";
+    document.getElementById("cat-badge").style.display = "none";
+    document.getElementById("wrong-badge").style.display = "none";
+    document.getElementById("review-badge").style.display = "none";
+
+    const catTitle = currentCategory === "ALL" ? "全75用語" : `【${currentCategory}】`;
+    wordEl.className = "term-mode";
+    wordEl.textContent = `🏆 ${catTitle} コンプリート！`;
+    document.getElementById("progress").textContent = "完了";
+
+    const freeBtn = document.createElement("button");
+    freeBtn.className = "restart-btn";
+    freeBtn.textContent = `この範囲からランダムに ${QUESTIONS_PER_ROUND} 問解く (Enter)`;
+    freeBtn.onclick = () => startFreeRandomSet();
+    choicesDiv.appendChild(freeBtn);
+
+    const resetBtn = document.createElement("button");
+    resetBtn.className = "sub-btn";
+    resetBtn.textContent = "全記録をリセットして最初からやる";
+    resetBtn.onclick = () => resetProgress();
+    choicesDiv.appendChild(resetBtn);
+  }
+
+  // ★PC用キーボードショートカット処理
+  document.addEventListener("keydown", (e) => {
+    if (isWeakListOpen) return;
+    if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+
+    if (["1", "2", "3", "4"].includes(e.key) && !isQuestionAnswered) {
+      const idx = parseInt(e.key, 10) - 1;
+      const buttons = document.querySelectorAll(".choice-btn");
+      if (buttons[idx] && !buttons[idx].disabled) {
+        buttons[idx].click();
+      }
+    }
+
+    if (e.key === "Enter" || e.key === " ") {
+      const feedbackArea = document.getElementById("feedback-area");
+      if (feedbackArea.style.display === "block") {
+        e.preventDefault();
+        document.getElementById("next-btn").click();
+        return;
+      }
+
+      const restartBtn = document.querySelector("#choices .restart-btn");
+      if (restartBtn) {
+        e.preventDefault();
+        restartBtn.click();
+      }
+    }
+  });
+
+  // 初回起動処理
+  updateStats();
+  startNextSet();
+</script>
+
+</body>
+</html>
